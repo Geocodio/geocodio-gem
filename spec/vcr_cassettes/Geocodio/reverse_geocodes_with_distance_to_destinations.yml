@@ -2,7 +2,7 @@
 http_interactions:
 - request:
     method: get
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&destinations%5B%5D=38.9072,-77.0369,capitol&distance_mode=driving&q=38.9002898,-76.9990361
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&destinations%5B%5D=38.9072,-77.0369,capitol&distance_mode=driving&q=38.9002898,-76.9990361
     body:
       encoding: US-ASCII
       string: ''
@@ -92,7 +92,7 @@ http_interactions:
   recorded_at: Tue, 24 Feb 2026 16:52:50 GMT
 - request:
     method: get
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&destinations%5B%5D=38.9072,-77.0369,capitol&distance_mode=driving&q=38.9002898,-76.9990361
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&destinations%5B%5D=38.9072,-77.0369,capitol&distance_mode=driving&q=38.9002898,-76.9990361
     body:
       encoding: US-ASCII
       string: ''

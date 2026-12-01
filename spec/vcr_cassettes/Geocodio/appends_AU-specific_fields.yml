@@ -2,7 +2,7 @@
 http_interactions:
 - request:
     method: get
-    uri: https://api.geocod.io/v2/geocode?api_key=<API_KEY>&fields=au-federal-electorate,au-state-electorate&q=83%20Torrens%20St,%20Braddon%20ACT%202612,%20Australia
+    uri: https://api.geocod.io/v2.2/geocode?api_key=<API_KEY>&fields=au-federal-electorate,au-state-electorate&q=83%20Torrens%20St,%20Braddon%20ACT%202612,%20Australia
     body:
       encoding: US-ASCII
       string: ''

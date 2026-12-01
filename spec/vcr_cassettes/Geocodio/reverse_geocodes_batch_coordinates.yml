@@ -2,7 +2,7 @@
 http_interactions:
 - request:
     method: post
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=&limit
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=&limit
     body:
       encoding: UTF-8
       string: '["38.88674717512318, -77.09464642536076","39.118308110111954, -77.2516753863881","38.98237295882022,
@@ -130,7 +130,7 @@ http_interactions:
   recorded_at: Tue, 24 Feb 2026 16:52:45 GMT
 - request:
     method: post
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=&limit
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=&limit
     body:
       encoding: UTF-8
       string: '["38.88674717512318, -77.09464642536076","39.118308110111954, -77.2516753863881","38.98237295882022,
@@ -258,7 +258,7 @@ http_interactions:
   recorded_at: Tue, 24 Feb 2026 16:52:45 GMT
 - request:
     method: post
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=&limit
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=&limit
     body:
       encoding: UTF-8
       string: '["38.88674717512318, -77.09464642536076","39.118308110111954, -77.2516753863881","38.98237295882022,
@@ -386,7 +386,7 @@ http_interactions:
   recorded_at: Tue, 24 Feb 2026 16:52:45 GMT
 - request:
     method: post
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=&limit
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=&limit
     body:
       encoding: UTF-8
       string: '["38.88674717512318, -77.09464642536076","39.118308110111954, -77.2516753863881","38.98237295882022,
@@ -514,7 +514,7 @@ http_interactions:
   recorded_at: Tue, 24 Feb 2026 16:52:45 GMT
 - request:
     method: post
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=&limit
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=&limit
     body:
       encoding: UTF-8
       string: '["38.88674717512318, -77.09464642536076","39.118308110111954, -77.2516753863881","38.98237295882022,
@@ -642,7 +642,7 @@ http_interactions:
   recorded_at: Thu, 12 Mar 2026 11:55:55 GMT
 - request:
     method: post
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=&limit
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=&limit
     body:
       encoding: UTF-8
       string: '["38.88674717512318, -77.09464642536076","39.118308110111954, -77.2516753863881","38.98237295882022,
@@ -770,7 +770,7 @@ http_interactions:
   recorded_at: Thu, 12 Mar 2026 11:55:55 GMT
 - request:
     method: post
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=&limit
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=&limit
     body:
       encoding: UTF-8
       string: '["38.88674717512318, -77.09464642536076","39.118308110111954, -77.2516753863881","38.98237295882022,
@@ -898,7 +898,7 @@ http_interactions:
   recorded_at: Thu, 12 Mar 2026 11:55:55 GMT
 - request:
     method: post
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=&limit
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=&limit
     body:
       encoding: UTF-8
       string: '["38.88674717512318, -77.09464642536076","39.118308110111954, -77.2516753863881","38.98237295882022,

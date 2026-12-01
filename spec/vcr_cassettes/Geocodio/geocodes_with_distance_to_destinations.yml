@@ -2,7 +2,7 @@
 http_interactions:
 - request:
     method: get
-    uri: https://api.geocod.io/v2/geocode?api_key=<API_KEY>&destinations%5B%5D=38.8895,-77.0353,monument&destinations%5B%5D=38.9072,-77.0369,capitol&distance_mode=straightline&q=1109%20N%20Highland%20St,%20Arlington,%20VA%2022201
+    uri: https://api.geocod.io/v2.2/geocode?api_key=<API_KEY>&destinations%5B%5D=38.8895,-77.0353,monument&destinations%5B%5D=38.9072,-77.0369,capitol&distance_mode=straightline&q=1109%20N%20Highland%20St,%20Arlington,%20VA%2022201
     body:
       encoding: US-ASCII
       string: ''
@@ -71,7 +71,7 @@ http_interactions:
   recorded_at: Tue, 24 Feb 2026 16:52:49 GMT
 - request:
     method: get
-    uri: https://api.geocod.io/v2/geocode?api_key=<API_KEY>&destinations%5B%5D=38.8895,-77.0353,monument&destinations%5B%5D=38.9072,-77.0369,capitol&distance_mode=straightline&q=1109%20N%20Highland%20St,%20Arlington,%20VA%2022201
+    uri: https://api.geocod.io/v2.2/geocode?api_key=<API_KEY>&destinations%5B%5D=38.8895,-77.0353,monument&destinations%5B%5D=38.9072,-77.0369,capitol&distance_mode=straightline&q=1109%20N%20Highland%20St,%20Arlington,%20VA%2022201
     body:
       encoding: US-ASCII
       string: ''

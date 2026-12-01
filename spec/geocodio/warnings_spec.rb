@@ -22,7 +22,7 @@ RSpec.describe Geocodio::Gem, "warnings" do
   end
 
   def stub_api(method, path, payload, status: 200)
-    stub_request(method, %r{\Ahttps://api\.geocod\.io/v2/#{Regexp.escape(path)}(\?|\z)})
+    stub_request(method, %r{\Ahttps://api\.geocod\.io/v2\.2/#{Regexp.escape(path)}(\?|\z)})
       .to_return(status: status, body: payload.to_json, headers: { "Content-Type" => "application/json" })
   end
 

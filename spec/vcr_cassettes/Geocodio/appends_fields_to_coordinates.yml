@@ -2,7 +2,7 @@
 http_interactions:
 - request:
     method: get
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=school,cd&q=38.9002898,-76.9990361
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=school,cd&q=38.9002898,-76.9990361
     body:
       encoding: US-ASCII
       string: ''
@@ -134,7 +134,7 @@ http_interactions:
   recorded_at: Tue, 24 Feb 2026 16:52:44 GMT
 - request:
     method: get
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=school,cd&q=38.9002898,-76.9990361
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=school,cd&q=38.9002898,-76.9990361
     body:
       encoding: US-ASCII
       string: ''
@@ -266,7 +266,7 @@ http_interactions:
   recorded_at: Tue, 24 Feb 2026 16:52:44 GMT
 - request:
     method: get
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=school,cd&q=38.9002898,-76.9990361
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=school,cd&q=38.9002898,-76.9990361
     body:
       encoding: US-ASCII
       string: ''
@@ -398,7 +398,7 @@ http_interactions:
   recorded_at: Tue, 24 Feb 2026 16:52:44 GMT
 - request:
     method: get
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=school,cd&q=38.9002898,-76.9990361
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=school,cd&q=38.9002898,-76.9990361
     body:
       encoding: US-ASCII
       string: ''
@@ -530,7 +530,7 @@ http_interactions:
   recorded_at: Thu, 12 Mar 2026 11:55:54 GMT
 - request:
     method: get
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=school,cd&q=38.9002898,-76.9990361
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=school,cd&q=38.9002898,-76.9990361
     body:
       encoding: US-ASCII
       string: ''
@@ -662,7 +662,7 @@ http_interactions:
   recorded_at: Thu, 12 Mar 2026 11:55:54 GMT
 - request:
     method: get
-    uri: https://api.geocod.io/v2/reverse?api_key=<API_KEY>&fields=school,cd&q=38.9002898,-76.9990361
+    uri: https://api.geocod.io/v2.2/reverse?api_key=<API_KEY>&fields=school,cd&q=38.9002898,-76.9990361
     body:
       encoding: US-ASCII
       string: ''

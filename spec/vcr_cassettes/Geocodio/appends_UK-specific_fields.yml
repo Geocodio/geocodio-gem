@@ -2,7 +2,7 @@
 http_interactions:
 - request:
     method: get
-    uri: https://api.geocod.io/v2/geocode?api_key=<API_KEY>&fields=uk-westminster,uk-local&q=10%20Downing%20St,%20London,%20United%20Kingdom
+    uri: https://api.geocod.io/v2.2/geocode?api_key=<API_KEY>&fields=uk-westminster,uk-local&q=10%20Downing%20St,%20London,%20United%20Kingdom
     body:
       encoding: US-ASCII
       string: ''
