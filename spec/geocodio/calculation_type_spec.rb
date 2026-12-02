@@ -17,12 +17,12 @@ RSpec.describe Geocodio::Gem, "distance calculation type" do
   end
 
   def stub_api(path)
-    stub_request(:post, %r{\Ahttps://api\.geocod\.io/v2/#{Regexp.escape(path)}(\?|\z)})
+    stub_request(:post, %r{\Ahttps://api\.geocod\.io/v2\.2/#{Regexp.escape(path)}(\?|\z)})
       .to_return(status: 200, body: {}.to_json, headers: { "Content-Type" => "application/json" })
   end
 
   def request_to(path, &body_matches)
-    a_request(:post, %r{\Ahttps://api\.geocod\.io/v2/#{Regexp.escape(path)}(\?|\z)})
+    a_request(:post, %r{\Ahttps://api\.geocod\.io/v2\.2/#{Regexp.escape(path)}(\?|\z)})
       .with { |request| body_matches.call(JSON.parse(request.body)) }
   end
 

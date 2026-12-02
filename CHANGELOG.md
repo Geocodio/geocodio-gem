@@ -1,3 +1,6 @@
+## [2.4.0] - 2026-12-01
+- Updated default API version to v2.2
+
 ## [2.3.0] - 2026-10-30
 - Documented AU support, including AU-specific appends (`au-census`, `au-demographics`, `au-housing`, `au-income`, etc.) and an AU address in the batch geocoding example
 - Added a spec covering AU-specific field appends
