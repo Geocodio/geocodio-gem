@@ -1,3 +1,25 @@
+## [3.0.0] - 2026-12-23
+- **BREAKING**: Every API response with a status of 400 or above now raises `Geocodio::Error`. Earlier versions returned the error body as a normal hash. This includes a single address with no match (`unable_to_geocode`). `downloadList` and `downloadDistanceMatrixJob` raise too, and no file is written on an error. Batch requests still return normally when single addresses fail.
+
+  Before:
+  ```ruby
+  response = geocodio.geocode(["1109 N Highland St"])
+  if response["error"]
+    warn response["error"]
+  end
+  ```
+
+  After:
+  ```ruby
+  begin
+    response = geocodio.geocode(["1109 N Highland St"])
+  rescue Geocodio::Error => error
+    warn "#{error.status} #{error.code}: #{error.message}"
+  end
+  ```
+- A response body that is not JSON now raises `Geocodio::Error` instead of `JSON::ParserError`
+- Added `balance`, which returns the remaining lookups, credits and usage limit from the latest response that reported them
+
 ## [2.4.0] - 2026-12-01
 - Updated default API version to v2.2
 

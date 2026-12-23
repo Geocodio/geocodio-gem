@@ -204,18 +204,16 @@ RSpec.describe Geocodio::Gem, "warnings" do
   end
 
   describe "error responses" do
-    # The gem does not raise on non-2xx responses; it returns the parsed error
-    # body, which carries `_warnings` the same way a successful response does.
-    it "preserves warnings attached to an error response" do
+    it "carries warnings attached to an error response on the raised error" do
       stub_api(:get, "geocode", {
         "error" => "Could not geocode address. Postal code or city required.",
         "_warnings" => ["The field congress is not recognized. Did you mean cd?"]
       }, status: 422)
 
-      response = geocodio.geocode(["1109 N Highland St"], ["congress"])
-
-      expect(response["error"]).to eq("Could not geocode address. Postal code or city required.")
-      expect(response["_warnings"]).to eq(["The field congress is not recognized. Did you mean cd?"])
+      expect { geocodio.geocode(["1109 N Highland St"], ["congress"]) }.to raise_error(Geocodio::Error) { |error|
+        expect(error.message).to eq("Could not geocode address. Postal code or city required.")
+        expect(error.warnings).to eq(["The field congress is not recognized. Did you mean cd?"])
+      }
     end
   end
 end

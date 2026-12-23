@@ -174,21 +174,86 @@ Warnings show up in a few places, depending on what raised them:
 
 | Where                                             | Applies to                                                                                           |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `response["_warnings"]`                           | Single `geocode` and `reverse`, and the Lists API and distance matrix job methods                    |
-| `response["results"][i]["response"]["_warnings"]` | Batch `geocode` and `reverse` — warnings are attached per address                                    |
+| `response["_warnings"]`                           | Single `geocode` and `reverse`, the Lists API and distance matrix job methods, and low-balance notices on a batch |
+| `response["results"][i]["response"]["_warnings"]` | Batch `geocode` and `reverse`, for warnings about one address                                        |
 | `response["results"][i]["_warnings"]`             | An individual geocoding result, e.g. an `ffiec` append skipped because the match is not street-level |
 
-The gem does not raise on error responses — it returns the parsed error body — so warnings attached to a failed request are read the same way:
+Low-balance notices are warnings that start with `free_tier_low:`, `credits_low:` or `usage_limit_low:`. A batch carries one notice at the top level of the response, so read it there as well as on each address:
 
 ```ruby
-    response = geocodio.geocode(["1109 N Highland St"], ["congress"])
+    response = geocodio.geocode(addresses)
 
-    response["error"] # => "Could not geocode address. Postal code or city required."
-    response.fetch("_warnings", []) # => ["The field congress is not recognized. Did you mean cd?"]
+    response.fetch("_warnings", []).grep(/\A(free_tier_low|credits_low|usage_limit_low):/)
 ```
 
+A request that fails raises [`Geocodio::Error`](#errors), and its warnings are on `error.warnings`.
+
 > [!TIP]
-> Warnings are worth logging during development — they are how the API tells you a field append was silently skipped, which otherwise looks like missing data.
+> Log warnings during development. They are how the API tells you a field append was skipped, which otherwise looks like missing data.
+
+## Errors
+
+The gem raises `Geocodio::Error` for every API response with a status of 400 or above. Rescue it and check `code` to decide what to do:
+
+```ruby
+begin
+  response = geocodio.geocode(["1109 N Highland St, Arlington, VA 22201"])
+rescue Geocodio::Error => error
+  case error.code
+  when "unable_to_geocode"
+    response = { "results" => [] } # no match for this address
+  when "free_tier_exhausted", "credits_exhausted", "usage_limit_reached"
+    warn "#{error.message} #{error.action_url}"
+    raise
+  else
+    raise
+  end
+end
+```
+
+| Method       | Value                                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `message`    | The error text from the API                                                                                               |
+| `status`     | The HTTP status code                                                                                                      |
+| `code`       | A string such as `"credits_exhausted"`                                                                                    |
+| `reference`  | A reference URL                                                                                                           |
+| `resets_at`  | An ISO 8601 string, sent with `free_tier_exhausted`, `usage_limit_reached` and `country_allowance_exhausted`              |
+| `action_url` | A URL where you can act on the error                                                                                      |
+| `warnings`   | The `_warnings` from the response, or an empty array                                                                      |
+
+`code`, `reference`, `resets_at` and `action_url` are `nil` when the API did not send them. The `ApiError` schema in the [OpenAPI specification](https://api.geocod.io/openapi-spec.yml) lists the codes. New codes can be added, so keep an `else` branch.
+
+- **No match.** A single address with no match raises an error with the code `unable_to_geocode`.
+- **Rate limits.** A `429` response has no `code`, so check `error.status == 429`. The message is `"Too many requests"`.
+- **Downloads.** `downloadList` and `downloadDistanceMatrixJob` raise too, and no file is written.
+- **Other exceptions.** Connection problems raise Faraday errors, and missing arguments raise `ArgumentError`.
+
+A batch request returns normally even when some addresses fail. Each failed item has its own `error` and `code`:
+
+```ruby
+response = geocodio.geocode(addresses)
+
+response["results"].each do |item|
+  next unless item["response"]["error"]
+
+  warn "#{item["query"]}: #{item["response"]["code"]}"
+end
+```
+
+## Balance
+
+`balance` returns what is left on your account, as read from the API's response headers:
+
+```ruby
+geocodio.balance
+# => {included_lookups_remaining: nil, credits_remaining: 1200, usage_limit_remaining: nil, usage_reset: nil}
+```
+
+It is `nil` until a response carries at least one balance header. Each later response that carries one replaces the whole hash, including responses that raise an error.
+
+The API sends each value only when it applies to your team and the request, so a value is `nil` when that response did not include it. For example, Unlimited plans report credits on distance requests only. `usage_reset` is an ISO 8601 string.
+
+A request blocked for lack of balance (status `403`) carries no balance headers, so `balance` can be out of date after one.
 
 ## Lists API
 

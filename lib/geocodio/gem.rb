@@ -2,14 +2,54 @@ require_relative "gem/version"
 require "faraday"
 require "faraday/follow_redirects"
 require "csv"
+require "json"
 require "uri"
 
 module Geocodio
 
-  class Error < StandardError; end
+  # Raised for every API response with a status of 400 or above, and for a
+  # response body that should be JSON and is not.
+  class Error < StandardError
+    attr_reader :code, :status, :reference, :resets_at, :action_url, :warnings
+
+    def initialize(message = nil, status: nil, code: nil, reference: nil, resets_at: nil, action_url: nil, warnings: [])
+      super(message)
+      @status = status
+      @code = code
+      @reference = reference
+      @resets_at = resets_at
+      @action_url = action_url
+      @warnings = warnings
+    end
+  end
+
+  # Hands every response to the client, including the ones it has to raise for
+  class ResponseCheck < Faraday::Middleware
+    def initialize(app, check)
+      super(app)
+      @check = check
+    end
+
+    def on_complete(env)
+      @check.call(env)
+    end
+  end
 
   class Gem
+    BALANCE_HEADERS = {
+      included_lookups_remaining: 'X-Included-Lookups-Remaining',
+      credits_remaining: 'X-Credits-Remaining',
+      usage_limit_remaining: 'X-Usage-Limit-Remaining',
+      usage_reset: 'X-Usage-Reset'
+    }.freeze
+
     attr_reader :api_key
+
+    # The balance from the latest response that carried a balance header, or nil.
+    # A header that response did not include is nil.
+    # @return [Hash, nil] :included_lookups_remaining, :credits_remaining,
+    #   :usage_limit_remaining (Integers) and :usage_reset (ISO 8601 String)
+    attr_reader :balance
 
     def initialize(api_key)
       @api_key = api_key
@@ -19,6 +59,7 @@ module Geocodio
         headers: {'Content-Type' => 'application/json' }
       ) do |f|
         f.response :follow_redirects
+        f.use ResponseCheck, method(:check_response)
         f.adapter Faraday.default_adapter
       end
     end
@@ -50,7 +91,7 @@ module Geocodio
         distance_parts = build_geocode_distance_query_parts(destinations, distance_mode, distance_units, distance_options)
         query_parts.concat(distance_parts)
 
-        response = JSON.parse(@conn.get("geocode?#{query_parts.join('&')}").body)
+        response = parse(@conn.get("geocode?#{query_parts.join('&')}"))
         return response
       elsif query.size > 1
         response = @conn.post('geocode') do |req|
@@ -58,7 +99,7 @@ module Geocodio
           req.headers['Content-Type'] = 'application/json'
           req.body = query.to_json
         end
-        parsed = JSON.parse(response.body)
+        parsed = parse(response)
         return parsed
       end
     end
@@ -90,7 +131,7 @@ module Geocodio
         distance_parts = build_geocode_distance_query_parts(destinations, distance_mode, distance_units, distance_options)
         query_parts.concat(distance_parts)
 
-        response = JSON.parse(@conn.get("reverse?#{query_parts.join('&')}").body)
+        response = parse(@conn.get("reverse?#{query_parts.join('&')}"))
         return response
       elsif query.size > 1
         response = @conn.post('reverse') do |req|
@@ -98,7 +139,7 @@ module Geocodio
           req.headers['Content-Type'] = 'application/json'
           req.body = query.to_json
         end
-        parsed = JSON.parse(response.body)
+        parsed = parse(response)
         return parsed
       end
     end
@@ -115,17 +156,17 @@ module Geocodio
         }
         req.headers['Content-Type'] = 'application/json'
       end
-      parsed = JSON.parse(response.body)
+      parsed = parse(response)
       return parsed
     end
 
     def getList(id)
-      response = JSON.parse(@conn.get("lists/#{id}", { api_key: @api_key }).body)
+      response = parse(@conn.get("lists/#{id}", { api_key: @api_key }))
       return response
     end
 
     def getAllLists
-      response = JSON.parse(@conn.get("lists", { api_key: @api_key}).body)
+      response = parse(@conn.get("lists", { api_key: @api_key}))
       return response
     end
 
@@ -133,14 +174,14 @@ module Geocodio
       response = @conn.get("lists/#{id}/download", { api_key: @api_key})
 
       if (response.headers["content-type"] == "application/json")
-        return JSON.parse(response.body)
+        return parse(response)
       else
         return CSV.parse(response.body.force_encoding("UTF-8"))
       end
     end
 
     def deleteList(id)
-      response = JSON.parse(@conn.delete("lists/#{id}", { api_key: @api_key}).body)
+      response = parse(@conn.delete("lists/#{id}", { api_key: @api_key}))
       return response
     end
 
@@ -179,7 +220,7 @@ module Geocodio
         query_parts << "#{key}=#{URI.encode_www_form_component(value.to_s)}"
       end
 
-      response = JSON.parse(@conn.get("distance?#{query_parts.join('&')}").body)
+      response = parse(@conn.get("distance?#{query_parts.join('&')}"))
       return response
     end
 
@@ -208,7 +249,7 @@ module Geocodio
         req.body = body.to_json
       end
 
-      parsed = JSON.parse(response.body)
+      parsed = parse(response)
       return parsed
     end
 
@@ -252,14 +293,14 @@ module Geocodio
         req.body = body.to_json
       end
 
-      parsed = JSON.parse(response.body)
+      parsed = parse(response)
       return parsed
     end
 
     # Get status of a distance matrix job
     # @param id [String, Integer] Job ID
     def distanceMatrixJobStatus(id)
-      response = JSON.parse(@conn.get("distance-jobs/#{id}", { api_key: @api_key }).body)
+      response = parse(@conn.get("distance-jobs/#{id}", { api_key: @api_key }))
       return response
     end
 
@@ -268,14 +309,14 @@ module Geocodio
     def distanceMatrixJobs(page = nil)
       params = { api_key: @api_key }
       params[:page] = page if page
-      response = JSON.parse(@conn.get("distance-jobs", params).body)
+      response = parse(@conn.get("distance-jobs", params))
       return response
     end
 
     # Get results of a completed distance matrix job
     # @param id [String, Integer] Job ID
     def getDistanceMatrixJobResults(id)
-      response = JSON.parse(@conn.get("distance-jobs/#{id}/download", { api_key: @api_key }).body)
+      response = parse(@conn.get("distance-jobs/#{id}/download", { api_key: @api_key }))
       return response
     end
 
@@ -291,11 +332,54 @@ module Geocodio
     # Delete a distance matrix job
     # @param id [String, Integer] Job ID
     def deleteDistanceMatrixJob(id)
-      response = JSON.parse(@conn.delete("distance-jobs/#{id}", { api_key: @api_key }).body)
+      response = parse(@conn.delete("distance-jobs/#{id}", { api_key: @api_key }))
       return response
     end
 
     private
+
+    def check_response(env)
+      record_balance(env.response_headers)
+      raise error_for(env.status, env.body) if env.status >= 400
+    end
+
+    def record_balance(headers)
+      values = BALANCE_HEADERS.transform_values { |name| headers[name] }
+      return if values.values.all?(&:nil?)
+
+      @balance = values.to_h do |key, value|
+        [key, key == :usage_reset || value.nil? ? value : Integer(value, 10, exception: false)]
+      end
+    end
+
+    def error_for(status, body)
+      data = begin
+        JSON.parse(body.to_s)
+      rescue JSON::ParserError
+        nil
+      end
+      data = {} unless data.is_a?(Hash)
+
+      # On validation errors "error" holds the field messages and the text is in "message"
+      message = data['error'].is_a?(String) ? data['error'] : data['message']
+      message ||= status == 429 ? 'Too many requests' : "Request failed with status #{status}"
+
+      Error.new(
+        message,
+        status: status,
+        code: data['code'],
+        reference: data['reference'],
+        resets_at: data['resets_at'],
+        action_url: data['action_url'],
+        warnings: data['_warnings'] || []
+      )
+    end
+
+    def parse(response)
+      JSON.parse(response.body)
+    rescue JSON::ParserError
+      raise Error.new("Invalid JSON in response with status #{response.status}", status: response.status)
+    end
 
     # Format a coordinate for GET requests (string format: "lat,lng" or "lat,lng,id")
     def format_coordinate_string(coord)
